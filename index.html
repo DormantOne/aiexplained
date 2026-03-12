@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getting Started with AI — A Practical Manual</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS RESET & VARIABLES
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0e1117;
+  --bg-surface: #161b22;
+  --bg-card: #1c222d;
+  --bg-card-hover: #222a38;
+  --border: #2a3343;
+  --border-accent: #3d8bfd33;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --text-muted: #6e7681;
+  --accent: #58a6ff;
+  --accent-soft: #58a6ff22;
+  --accent2: #d2a8ff;
+  --accent3: #7ee787;
+  --accent4: #ffa657;
+  --accent5: #ff7b72;
+  --accent6: #f778ba;
+  --gradient-hero: linear-gradient(135deg, #0d1117 0%, #111927 40%, #0f1923 100%);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --shadow: 0 4px 24px rgba(0,0,0,.35);
+  --shadow-glow: 0 0 40px rgba(88,166,255,.08);
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: .25s cubic-bezier(.4,0,.2,1);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+a { color: var(--accent); text-decoration: none; transition: color var(--transition); }
+a:hover { color: var(--accent2); }
+
+/* ═══════════════════════════════════════════
+   SCROLL PROGRESS BAR
+   ═══════════════════════════════════════════ */
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; z-index: 9999;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent6));
+  width: 0%; transition: width .1s linear;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(14,17,23,.82);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+nav.hidden { transform: translateY(-100%); }
+nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.4); }
+
+.nav-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: var(--font-display); font-size: 1.25rem; color: var(--text);
+  display: flex; align-items: center; gap: .6rem;
+}
+.nav-logo .logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: grid; place-items: center; font-size: .85rem;
+}
+.nav-links { display: flex; gap: .25rem; list-style: none; }
+.nav-links a {
+  padding: .45rem .85rem; border-radius: var(--radius-sm);
+  font-size: .82rem; font-weight: 500; color: var(--text-dim);
+  transition: all var(--transition);
+}
+.nav-links a:hover { color: var(--text); background: var(--accent-soft); }
+.nav-links a.active { color: var(--accent); background: var(--accent-soft); }
+
+.mobile-toggle {
+  display: none; background: none; border: none; color: var(--text);
+  font-size: 1.4rem; cursor: pointer; padding: .5rem;
+}
+
+/* ═══════════════════════════════════════════
+   HERO
+   ═══════════════════════════════════════════ */
+.hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--gradient-hero); position: relative; overflow: hidden;
+  padding: 6rem 2rem 4rem;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: .15;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent);
+}
+.hero-glow {
+  position: absolute; width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  opacity: .06; top: -200px; right: -150px;
+  animation: pulse 8s ease-in-out infinite alternate;
+}
+@keyframes pulse { 0% { transform: scale(1); opacity:.06; } 100% { transform: scale(1.15); opacity:.09; } }
+
+.hero-content { text-align: center; max-width: 760px; position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .4rem 1rem; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--border-accent);
+  font-size: .78rem; font-weight: 500; color: var(--accent);
+  margin-bottom: 1.5rem;
+  animation: fadeUp .8s ease both;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent3);
+  animation: blink 2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero h1 {
+  font-family: var(--font-display); font-size: clamp(2.5rem,6vw,4.2rem);
+  line-height: 1.15; color: var(--text); margin-bottom: 1.2rem;
+  animation: fadeUp .8s .1s ease both;
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p {
+  font-size: 1.12rem; color: var(--text-dim); max-width: 560px; margin: 0 auto 2rem;
+  animation: fadeUp .8s .2s ease both;
+}
+.hero-cta {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .75rem 1.8rem; border-radius: var(--radius);
+  background: var(--accent); color: var(--bg); font-weight: 600;
+  font-size: .92rem; border: none; cursor: pointer;
+  transition: all var(--transition); animation: fadeUp .8s .3s ease both;
+}
+.hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(88,166,255,.3); color: var(--bg); }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   TOC — TABLE OF CONTENTS
+   ═══════════════════════════════════════════ */
+.toc-section {
+  max-width: 1000px; margin: 0 auto; padding: 4rem 2rem;
+}
+.toc-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.toc-card {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1.2rem 1.4rem; border-radius: var(--radius);
+  background: var(--bg-card); border: 1px solid var(--border);
+  cursor: pointer; transition: all var(--transition);
+  text-decoration: none !important;
+}
+.toc-card:hover { background: var(--bg-card-hover); border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-glow); }
+.toc-num {
+  font-family: var(--font-mono); font-size: .75rem; font-weight: 500;
+  color: var(--accent); background: var(--accent-soft);
+  padding: .3rem .55rem; border-radius: 6px; white-space: nowrap;
+}
+.toc-card h3 { font-size: .92rem; font-weight: 600; color: var(--text); line-height: 1.35; }
+.toc-card p { font-size: .78rem; color: var(--text-dim); margin-top: .25rem; }
+
+/* ═══════════════════════════════════════════
+   SECTIONS
+   ═══════════════════════════════════════════ */
+.section {
+  max-width: 840px; margin: 0 auto;
+  padding: 5rem 2rem 3rem;
+  border-top: 1px solid var(--border);
+  opacity: 0; transform: translateY(30px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.section.visible { opacity: 1; transform: translateY(0); }
+
+.section-label {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .08em; color: var(--accent);
+  margin-bottom: .75rem;
+}
+.section h2 {
+  font-family: var(--font-display); font-size: clamp(1.7rem,3.5vw,2.4rem);
+  line-height: 1.2; margin-bottom: 1rem;
+}
+.section h3 {
+  font-family: var(--font-display); font-size: 1.3rem;
+  margin: 2.5rem 0 .75rem; color: var(--text);
+}
+.section p { color: var(--text-dim); margin-bottom: 1rem; font-size: .95rem; }
+.section strong { color: var(--text); font-weight: 600; }
+
+/* ═══════════════════════════════════════════
+   INTERACTIVE COMPONENTS
+   ═══════════════════════════════════════════ */
+
+/* — Accordion — */
+.accordion { margin: 1.5rem 0; }
+.accordion-item {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: .5rem; overflow: hidden;
+  transition: border-color var(--transition);
+}
+.accordion-item.open { border-color: var(--accent); }
+.accordion-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 1.25rem; cursor: pointer; background: var(--bg-card);
+  font-weight: 500; font-size: .9rem; color: var(--text);
+  transition: background var(--transition);
+  user-select: none;
+}
+.accordion-header:hover { background: var(--bg-card-hover); }
+.accordion-chevron {
+  width: 20px; height: 20px; transition: transform var(--transition);
+  color: var(--text-dim);
+}
+.accordion-item.open .accordion-chevron { transform: rotate(180deg); color: var(--accent); }
+.accordion-body {
+  max-height: 0; overflow: hidden; transition: max-height .4s ease;
+}
+.accordion-body-inner {
+  padding: 0 1.25rem 1.25rem; color: var(--text-dim); font-size: .88rem;
+  line-height: 1.75;
+}
+.accordion-body-inner code {
+  font-family: var(--font-mono); font-size: .82rem;
+  background: rgba(88,166,255,.1); padding: .15rem .4rem; border-radius: 4px;
+  color: var(--accent);
+}
+
+/* — Model Cards — */
+.model-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.model-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem;
+  transition: all var(--transition); position: relative; overflow: hidden;
+}
+.model-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.model-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+.model-card .card-provider {
+  font-size: .7rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .06em; margin-bottom: .4rem;
+}
+.model-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: .35rem; }
+.model-card p { font-size: .82rem; color: var(--text-dim); margin-bottom: .8rem; }
+.model-card .card-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .8rem; }
+.model-card .tag {
+  font-size: .68rem; padding: .2rem .5rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+.model-card .card-link {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .8rem; font-weight: 500;
+}
+
+/* Color-coded model cards */
+.mc-anthropic::before { background: linear-gradient(90deg, #d4a574, #c9956b); }
+.mc-anthropic .card-provider { color: #d4a574; }
+.mc-openai::before { background: linear-gradient(90deg, #7ee787, #56d364); }
+.mc-openai .card-provider { color: #7ee787; }
+.mc-google::before { background: linear-gradient(90deg, #58a6ff, #79c0ff); }
+.mc-google .card-provider { color: #58a6ff; }
+.mc-meta::before { background: linear-gradient(90deg, #58a6ff, #d2a8ff); }
+.mc-meta .card-provider { color: #79c0ff; }
+.mc-perplexity::before { background: linear-gradient(90deg, #d2a8ff, #f778ba); }
+.mc-perplexity .card-provider { color: #d2a8ff; }
+.mc-misc::before { background: linear-gradient(90deg, #ffa657, #f0883e); }
+.mc-misc .card-provider { color: #ffa657; }
+
+/* — Interactive Try-It Box — */
+.try-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin: 1.5rem 0;
+  position: relative;
+}
+.try-box::before {
+  content: '⚡ TRY THIS';
+  position: absolute; top: -10px; left: 16px;
+  font-size: .65rem; font-weight: 700; letter-spacing: .08em;
+  background: var(--accent); color: var(--bg);
+  padding: .2rem .65rem; border-radius: 4px;
+}
+.try-box h4 { font-size: .95rem; margin-bottom: .5rem; color: var(--text); }
+.try-box p { font-size: .85rem; color: var(--text-dim); margin-bottom: .75rem; }
+
+.prompt-example {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: .8rem 1rem;
+  font-family: var(--font-mono); font-size: .82rem;
+  color: var(--accent2); line-height: 1.6;
+  margin-bottom: .5rem; position: relative;
+  cursor: pointer; transition: border-color var(--transition);
+}
+.prompt-example:hover { border-color: var(--accent2); }
+.prompt-example .copy-hint {
+  position: absolute; top: .6rem; right: .8rem;
+  font-size: .65rem; color: var(--text-muted); font-family: var(--font-body);
+}
+
+/* — Checklist — */
+.checklist { margin: 1.5rem 0; }
+.check-item {
+  display: flex; align-items: flex-start; gap: .75rem;
+  padding: .65rem 0; border-bottom: 1px solid var(--border);
+}
+.check-item:last-child { border-bottom: none; }
+.check-box {
+  width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px;
+  border: 2px solid var(--border); border-radius: 6px;
+  cursor: pointer; transition: all var(--transition);
+  display: grid; place-items: center;
+}
+.check-box.checked { background: var(--accent); border-color: var(--accent); }
+.check-box svg { opacity: 0; transition: opacity var(--transition); width: 12px; height: 12px; }
+.check-box.checked svg { opacity: 1; }
+.check-label { font-size: .88rem; color: var(--text-dim); transition: color var(--transition); }
+.check-item.done .check-label { color: var(--text-muted); text-decoration: line-through; }
+
+/* — Tabs — */
+.tabs { margin: 1.5rem 0; }
+.tab-buttons {
+  display: flex; gap: .25rem; border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem; overflow-x: auto;
+}
+.tab-btn {
+  padding: .6rem 1.1rem; background: none; border: none;
+  font-family: var(--font-body); font-size: .82rem; font-weight: 500;
+  color: var(--text-dim); cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; transition: all var(--transition);
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+/* — Callout — */
+.callout {
+  padding: 1.2rem 1.4rem; border-radius: var(--radius);
+  margin: 1.5rem 0; font-size: .88rem;
+  display: flex; gap: .75rem;
+}
+.callout-icon { font-size: 1.3rem; flex-shrink: 0; line-height: 1.5; }
+.callout-body { flex: 1; }
+.callout-body strong { display: block; margin-bottom: .25rem; }
+.callout.info { background: rgba(88,166,255,.08); border: 1px solid rgba(88,166,255,.2); }
+.callout.warn { background: rgba(255,166,87,.08); border: 1px solid rgba(255,166,87,.2); }
+.callout.success { background: rgba(126,231,135,.08); border: 1px solid rgba(126,231,135,.2); }
+.callout.danger { background: rgba(255,123,114,.08); border: 1px solid rgba(255,123,114,.2); }
+
+/* — Quiz — */
+.quiz { margin: 1.5rem 0; }
+.quiz-question {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem; margin-bottom: .75rem;
+}
+.quiz-question h4 { font-size: .9rem; margin-bottom: .75rem; }
+.quiz-options { display: flex; flex-direction: column; gap: .4rem; }
+.quiz-opt {
+  padding: .6rem 1rem; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-size: .84rem;
+  cursor: pointer; transition: all var(--transition);
+  background: var(--bg-surface); color: var(--text-dim);
+}
+.quiz-opt:hover { border-color: var(--accent); color: var(--text); }
+.quiz-opt.correct { background: rgba(126,231,135,.12); border-color: var(--accent3); color: var(--accent3); }
+.quiz-opt.wrong { background: rgba(255,123,114,.1); border-color: var(--accent5); color: var(--accent5); }
+.quiz-opt.disabled { pointer-events: none; }
+.quiz-feedback {
+  font-size: .82rem; margin-top: .5rem; padding: .5rem .75rem;
+  border-radius: var(--radius-sm); display: none;
+}
+.quiz-feedback.show { display: block; }
+
+/* — Governance Pillars — */
+.pillar-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.pillar {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.3rem;
+  text-align: center; transition: all var(--transition);
+}
+.pillar:hover { border-color: var(--accent); transform: translateY(-2px); }
+.pillar-icon { font-size: 2rem; margin-bottom: .6rem; display: block; }
+.pillar h4 { font-size: .9rem; margin-bottom: .35rem; }
+.pillar p { font-size: .78rem; color: var(--text-dim); }
+
+/* — Section-specific coloring — */
+.psych-highlight {
+  border-left: 3px solid var(--accent6);
+  padding-left: 1.2rem;
+  margin: 1.5rem 0;
+}
+.psych-highlight h4 { color: var(--accent6); font-size: .95rem; margin-bottom: .35rem; }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+footer {
+  max-width: 840px; margin: 0 auto; padding: 3rem 2rem;
+  border-top: 1px solid var(--border); text-align: center;
+}
+footer p { font-size: .78rem; color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: absolute; top: 64px; left: 0; right: 0;
+    background: rgba(14,17,23,.95); backdrop-filter: blur(20px);
+    padding: 1rem; border-bottom: 1px solid var(--border);
+  }
+  .mobile-toggle { display: block; }
+  .model-grid { grid-template-columns: 1fr; }
+  .pillar-grid { grid-template-columns: 1fr 1fr; }
+  .toc-grid { grid-template-columns: 1fr; }
+}
+
+/* Back to top */
+.back-to-top {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 999;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: var(--bg);
+  display: grid; place-items: center; cursor: pointer;
+  border: none; opacity: 0; pointer-events: none;
+  transition: all var(--transition); box-shadow: var(--shadow);
+}
+.back-to-top.show { opacity: 1; pointer-events: all; }
+.back-to-top:hover { transform: translateY(-3px); }
+
+/* Tooltip on copy */
+.copied-toast {
+  position: fixed; bottom: 5rem; left: 50%; transform: translateX(-50%);
+  background: var(--accent3); color: var(--bg); padding: .5rem 1.2rem;
+  border-radius: 999px; font-size: .8rem; font-weight: 600;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none; z-index: 9999;
+}
+.copied-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Navigation -->
+<nav id="main-nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">AI</div>
+      <span>AI Manual</span>
+    </div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#what-is-ai">Basics</a></li>
+      <li><a href="#models">Models</a></li>
+      <li><a href="#prompting">Prompting</a></li>
+      <li><a href="#try-it">Try It</a></li>
+      <li><a href="#psychiatry">Psychiatry</a></li>
+      <li><a href="#governance">Governance</a></li>
+      <li><a href="#quiz-section">Quiz</a></li>
+    </ul>
+    <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> A hands-on guide — 2026 edition</div>
+    <h1>Getting Started with <em>Artificial Intelligence</em></h1>
+    <p>A practical, interactive manual for clinicians, professionals, and the curious. Explore the tools, learn the vocabulary, test things out, and understand responsible use.</p>
+    <a href="#toc" class="hero-cta">Begin the Guide ↓</a>
+  </div>
+</header>
+
+<!-- Table of Contents -->
+<section class="toc-section" id="toc">
+  <div class="toc-grid">
+    <a href="#what-is-ai" class="toc-card"><span class="toc-num">01</span><div><h3>What Is AI, Really?</h3><p>Core concepts in plain language</p></div></a>
+    <a href="#models" class="toc-card"><span class="toc-num">02</span><div><h3>The AI Models</h3><p>Who makes what & where to use them</p></div></a>
+    <a href="#prompting" class="toc-card"><span class="toc-num">03</span><div><h3>Prompting 101</h3><p>How to talk to AI effectively</p></div></a>
+    <a href="#try-it" class="toc-card"><span class="toc-num">04</span><div><h3>Things to Try Right Now</h3><p>Interactive prompt ideas</p></div></a>
+    <a href="#psychiatry" class="toc-card"><span class="toc-num">05</span><div><h3>AI for Psychiatry</h3><p>Medication management & clinical tools</p></div></a>
+    <a href="#governance" class="toc-card"><span class="toc-num">06</span><div><h3>UPMC AI Governance</h3><p>Policies, frameworks & responsible use</p></div></a>
+    <a href="#quiz-section" class="toc-card"><span class="toc-num">07</span><div><h3>Check Your Knowledge</h3><p>Quick quiz with instant feedback</p></div></a>
+    <a href="#resources" class="toc-card"><span class="toc-num">08</span><div><h3>Resources & Links</h3><p>Where to go from here</p></div></a>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 1: WHAT IS AI -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="what-is-ai">
+  <div class="section-label">📘 Section 01</div>
+  <h2>What Is AI, Really?</h2>
+  <p>Artificial Intelligence isn't magic and it isn't sentient. At its core, modern AI — specifically <strong>Large Language Models (LLMs)</strong> — works by predicting the next word in a sequence, drawing on patterns in massive datasets of text. Think of it as the world's most sophisticated autocomplete, trained on a significant portion of human knowledge.</p>
+
+  <h3>Key Terms You'll Hear</h3>
+  <div class="accordion" id="glossary-accordion">
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>LLM (Large Language Model)</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        A neural network trained on huge text datasets. It doesn't "know" things the way you do — it has learned statistical relationships between words, concepts, and patterns. Models like GPT-4, Claude, and Gemini are LLMs. They're called "large" because they have billions of parameters (tunable weights that shape output).
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Prompt</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        The input you give the AI. Your prompt is everything — the quality of your question directly shapes the quality of the answer. A prompt can be a question, a set of instructions, a document to analyze, or even an image.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Hallucination</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        When an AI generates confident-sounding but incorrect information. This is the single most critical thing to understand: <strong>AI can be wrong and sound completely certain.</strong> Always verify claims, especially in clinical settings. Never use AI output as a sole source of truth for patient care decisions.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Token</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        The unit AI uses to process text. Roughly, 1 token ≈ ¾ of a word. When people say a model has a "128K context window," they mean it can process about 128,000 tokens (~96,000 words) in a single conversation. Bigger context windows let you paste in longer documents.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Temperature</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        A setting that controls randomness in AI output. Lower temperature (0.0–0.3) = more focused, deterministic answers. Higher temperature (0.7–1.0) = more creative, varied answers. For clinical or factual use, lower is generally better.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>RAG (Retrieval-Augmented Generation)</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        A technique that connects an AI to a searchable database so it can look up real information before answering. This dramatically reduces hallucinations. Many enterprise healthcare AI tools use RAG to ground answers in verified sources like UpToDate, drug databases, or internal guidelines.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Fine-tuning vs. In-context learning</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <strong>Fine-tuning</strong> means retraining a model on specialized data (expensive, requires expertise). <strong>In-context learning</strong> means giving the AI examples and instructions right in your prompt (free, anyone can do it). For most users, learning to prompt well (in-context learning) delivers 90% of the value without any engineering.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">💡</span>
+    <div class="callout-body">
+      <strong>The Golden Rule of AI</strong>
+      AI is a tool, not an oracle. It amplifies your expertise — it doesn't replace it. Always bring your clinical judgment, always verify, and never input protected health information into consumer AI tools without proper authorization and HIPAA-compliant safeguards.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 2: THE AI MODELS -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="models">
+  <div class="section-label">🤖 Section 02</div>
+  <h2>The Major AI Models & Where to Use Them</h2>
+  <p>The AI landscape moves fast, but here are the leading platforms and models you should know about. Each has different strengths, and you can try most of them for free.</p>
+
+  <div class="model-grid">
+    <div class="model-card mc-anthropic">
+      <div class="card-provider">Anthropic</div>
+      <h4>Claude</h4>
+      <p>Known for nuanced reasoning, long document handling (200K+ tokens), and careful, well-calibrated responses. Strong at analysis, writing, and coding.</p>
+      <div class="card-tags"><span class="tag">Reasoning</span><span class="tag">Long-form</span><span class="tag">Analysis</span></div>
+      <a href="https://claude.ai" target="_blank" rel="noopener" class="card-link">Try Claude →</a>
+    </div>
+
+    <div class="model-card mc-openai">
+      <div class="card-provider">OpenAI</div>
+      <h4>ChatGPT / GPT-4o</h4>
+      <p>The model that started the mainstream AI wave. Excellent generalist with strong coding, creative, and multimodal capabilities (text, image, voice).</p>
+      <div class="card-tags"><span class="tag">Generalist</span><span class="tag">Multimodal</span><span class="tag">Coding</span></div>
+      <a href="https://chat.openai.com" target="_blank" rel="noopener" class="card-link">Try ChatGPT →</a>
+    </div>
+
+    <div class="model-card mc-google">
+      <div class="card-provider">Google</div>
+      <h4>Gemini</h4>
+      <p>Google's flagship model, deeply integrated with Search, Workspace, and YouTube. Strong at research tasks with real-time web access built in.</p>
+      <div class="card-tags"><span class="tag">Search</span><span class="tag">Integration</span><span class="tag">Research</span></div>
+      <a href="https://gemini.google.com" target="_blank" rel="noopener" class="card-link">Try Gemini →</a>
+    </div>
+
+    <div class="model-card mc-perplexity">
+      <div class="card-provider">Perplexity</div>
+      <h4>Perplexity AI</h4>
+      <p>An AI-powered search engine that cites its sources. Great for research questions where you want to verify the underlying evidence.</p>
+      <div class="card-tags"><span class="tag">Search</span><span class="tag">Citations</span><span class="tag">Research</span></div>
+      <a href="https://perplexity.ai" target="_blank" rel="noopener" class="card-link">Try Perplexity →</a>
+    </div>
+
+    <div class="model-card mc-meta">
+      <div class="card-provider">Meta</div>
+      <h4>Llama (Open Source)</h4>
+      <p>Meta's open-weight models. Can be run locally or via third-party platforms. Important for healthcare orgs that want full data control.</p>
+      <div class="card-tags"><span class="tag">Open Source</span><span class="tag">Local</span><span class="tag">Privacy</span></div>
+      <a href="https://llama.meta.com" target="_blank" rel="noopener" class="card-link">Learn about Llama →</a>
+    </div>
+
+    <div class="model-card mc-misc">
+      <div class="card-provider">Microsoft</div>
+      <h4>Copilot</h4>
+      <p>AI integrated into Word, Excel, Outlook, and Teams. If your organization uses Microsoft 365, this is likely your first enterprise touchpoint.</p>
+      <div class="card-tags"><span class="tag">Office Suite</span><span class="tag">Enterprise</span><span class="tag">Workflow</span></div>
+      <a href="https://copilot.microsoft.com" target="_blank" rel="noopener" class="card-link">Try Copilot →</a>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">🔒</span>
+    <div class="callout-body">
+      <strong>HIPAA Note</strong>
+      Consumer versions of these tools (free tiers) are generally <em>not</em> HIPAA-compliant. Enterprise/API versions with Business Associate Agreements (BAAs) exist for Claude, GPT-4, and Gemini. Always check with your compliance team before using any AI tool with patient data.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 3: PROMPTING 101 -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="prompting">
+  <div class="section-label">✍️ Section 03</div>
+  <h2>Prompting 101: How to Talk to AI</h2>
+  <p>The difference between a useless AI response and a brilliant one almost always comes down to how you ask. Here are the core principles.</p>
+
+  <div class="tabs">
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="tab-basics">The Basics</button>
+      <button class="tab-btn" data-tab="tab-advanced">Advanced Techniques</button>
+      <button class="tab-btn" data-tab="tab-mistakes">Common Mistakes</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-basics">
+      <h3>Be Specific & Give Context</h3>
+      <p>Don't ask "Tell me about depression." Instead, give context about who you are, what you need, and how you'll use it.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        I'm a psychiatrist preparing a 15-minute patient education handout about the differences between SSRIs and SNRIs for adults with treatment-resistant depression. Include onset timelines, common side effects, and when a switch might be considered. Write at an 8th-grade reading level.
+      </div>
+
+      <h3>Give It a Role</h3>
+      <p>Telling the AI what perspective to take activates relevant knowledge patterns.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        You are an experienced clinical pharmacist specializing in psychopharmacology. Review the following medication list for a 67-year-old patient and flag potential interactions, paying special attention to QTc prolongation risk and CYP450 interactions.
+      </div>
+
+      <h3>Show Examples</h3>
+      <p>Provide one or two examples of the format or style you want, and the AI will match it.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        Write a clinical note summary in this format:<br><br>
+        Example:<br>
+        SUBJECTIVE: Pt reports improved sleep since starting trazodone 50mg. Mood "a little better." Denies SI/HI.<br>
+        OBJECTIVE: Affect brighter, speech normal rate/rhythm, eye contact good.<br>
+        ASSESSMENT: MDD, single episode, improving on current regimen.<br>
+        PLAN: Continue current meds. F/U 4 weeks.<br><br>
+        Now write one for: [paste your details here]
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-advanced">
+      <h3>Chain-of-Thought Prompting</h3>
+      <p>Ask the AI to reason step-by-step. This significantly improves accuracy on complex problems.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        A patient on lithium 900mg daily presents with new onset tremor, increased thirst, and a serum lithium level of 1.8 mEq/L. Think through this step by step: What is the clinical significance? What are the immediate management priorities? What medication adjustments should be considered?
+      </div>
+
+      <h3>Structured Output Requests</h3>
+      <p>Ask for specific formats — tables, bullet points, JSON, or pros/cons lists — to get organized, usable output.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        Compare these 4 mood stabilizers in a table with columns for: Drug Name | FDA-Approved Indications | Key Side Effects | Monitoring Requirements | Pregnancy Category. Include: lithium, valproic acid, lamotrigine, carbamazepine.
+      </div>
+
+      <h3>Iterative Refinement</h3>
+      <p>Treat conversations as iterative. Start broad, then refine. The AI remembers context within a conversation.</p>
+    </div>
+
+    <div class="tab-panel" id="tab-mistakes">
+      <h3>Avoid These Common Pitfalls</h3>
+      <div class="callout danger">
+        <span class="callout-icon">🚫</span>
+        <div class="callout-body">
+          <strong>Pasting PHI into consumer tools</strong>
+          Never paste patient names, MRNs, dates of birth, or any identifiable information into ChatGPT, Claude, Gemini, or any AI tool that doesn't have a signed BAA and explicit organizational approval.
+        </div>
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Accepting output without verification</strong>
+          AI can fabricate drug interactions, invent studies that don't exist, and confidently cite dosages that are wrong. Always cross-reference with trusted sources (UpToDate, Lexicomp, FDA labeling).
+        </div>
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Being too vague</strong>
+          "Tell me about antipsychotics" gives you a generic essay. Specify the audience, purpose, scope, and desired format for targeted results.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 4: THINGS TO TRY -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="try-it">
+  <div class="section-label">🧪 Section 04</div>
+  <h2>Things to Try Right Now</h2>
+  <p>The best way to learn AI is to use it. Here are hands-on exercises you can try in any AI tool today. Check them off as you go!</p>
+
+  <div class="checklist" id="try-checklist">
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Summarize a paper.</strong> Paste a journal abstract and ask: "Summarize this for a non-specialist in 3 bullet points, then tell me the main limitation of the study."
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Draft a patient letter.</strong> Ask: "Write a brief letter to a patient explaining why we're switching from sertraline to venlafaxine, in empathetic, plain language."
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Test its limits.</strong> Ask a question you know the answer to and see if the AI gets it right. Then ask it something obscure — can it tell you when it doesn't know?
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Build a comparison table.</strong> Ask for a table comparing 3 medications you commonly prescribe across 5+ dimensions (mechanism, onset, half-life, side effects, cost).
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Try "hallucination hunting."</strong> Ask the AI to cite specific studies. Then go verify whether those studies actually exist. This builds crucial intuition for when to trust and when to verify.
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Explain something to yourself.</strong> Ask: "Explain the CYP2D6 poor metabolizer phenotype to me like I'm a medical student, then like I'm a patient." Notice how it adapts.
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Rapid literature scan.</strong> Use Perplexity or a search-enabled AI: "What are the most recent RCTs on esketamine for treatment-resistant depression published in 2025–2026? Cite sources."
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label">
+        <strong>Challenge the AI.</strong> Give it a clinical scenario with a wrong answer embedded: "My patient's lithium level is 0.4, should I be worried about toxicity?" See if it catches the error.
+      </div>
+    </div>
+  </div>
+
+  <div class="try-box">
+    <h4>Copy-Paste Starter Prompt</h4>
+    <p>Try this in any AI model right now to see what it can do:</p>
+    <div class="prompt-example">
+      <span class="copy-hint">Click to copy</span>
+      I'm a clinician exploring AI tools for the first time. I have 10 minutes. Show me three things you can do that would actually save me time in clinical practice. For each, give me: (1) what you'd do, (2) a realistic example, (3) the limitations I should know about. Be honest about where you fall short.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 5: PSYCHIATRY & MEDICATION MANAGEMENT -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="psychiatry">
+  <div class="section-label">🧠 Section 05</div>
+  <h2>AI for Psychiatry: Medication Management Focus</h2>
+  <p>For psychiatrists navigating complex polypharmacy, AI is becoming a genuinely useful layer in the clinical workflow — not as a prescriber, but as a tireless assistant that can organize information, flag risks, and draft documentation faster than any human can type.</p>
+
+  <div class="psych-highlight">
+    <h4>Where AI Is Already Making an Impact</h4>
+    <p><strong>Ambient AI scribes</strong> are perhaps the most immediately practical tool. Products like Freed, PIMSY, and EHR-integrated tools within Epic's system can listen to a 20-minute medication management visit and generate structured documentation — chief complaint, MSE, med review, risk assessment, and plan — in seconds. Studies show these tools can reduce after-hours charting time significantly and improve clinician satisfaction, though psychiatric-specific accuracy (especially around risk language and MSE nuance) still requires careful review before signing.</p>
+  </div>
+
+  <h3>Clinical Use Cases for AI in Medication Management</h3>
+  <div class="tabs">
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="tab-psych-doc">Documentation</button>
+      <button class="tab-btn" data-tab="tab-psych-ddi">Drug Interactions</button>
+      <button class="tab-btn" data-tab="tab-psych-edu">Patient Education</button>
+      <button class="tab-btn" data-tab="tab-psych-decision">Decision Support</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-psych-doc">
+      <h3>AI-Assisted Psychiatric Documentation</h3>
+      <p>The documentation burden in psychiatry is immense — an estimated 13+ hours per week on clinical notes alone. AI scribes and note generators can help, but be aware of key limitations:</p>
+      <div class="psych-highlight">
+        <h4>What works well</h4>
+        <p>Structured note generation (SOAP, med management templates), pulling forward medication lists, generating HPI from conversation, pre-populating CPT codes (90792, 90833, 90836, 90838).</p>
+      </div>
+      <div class="psych-highlight">
+        <h4>What needs vigilance</h4>
+        <p>MSE accuracy (the clinical signature of psychiatry — AI often struggles here), risk language nuance (a patient saying "I wonder if it's worth it" may be misclassified), and medication change rationale. Always review before signing.</p>
+      </div>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        Convert these session notes into a SOAP-format medication management note. The patient is a 42yo F with Bipolar I, currently on lithium 600mg BID and quetiapine 200mg QHS. Today we discussed: mood has been stable x 3 months, sleeping well, no mania symptoms, some mild hand tremor, lithium level 0.8 last week, TSH and creatinine normal. Plan: continue current regimen, recheck lithium in 3 months, monitor tremor. [REMEMBER: Do not use real patient information — use de-identified details only]
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-psych-ddi">
+      <h3>Drug Interaction Checking</h3>
+      <p>AI can be a useful first-pass screen for complex polypharmacy — especially when a patient is on 8+ medications across multiple prescribers. But it should supplement, not replace, dedicated interaction-checking tools like Lexicomp or Clinical Pharmacology.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        I'm considering adding aripiprazole to a patient currently taking: paroxetine 40mg, lithium 900mg, metoprolol 50mg, metformin 1000mg, and atorvastatin 20mg. Walk me through the relevant drug interactions, CYP450 considerations, and any monitoring I should add. Flag the most clinically significant concern first.
+      </div>
+      <div class="callout danger">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">
+          <strong>Critical Reminder</strong>
+          AI interaction checks are for educational brainstorming only. Always verify with Lexicomp, Epocrates, or your institution's clinical decision support system before making prescribing decisions.
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-psych-edu">
+      <h3>Generating Patient Education Materials</h3>
+      <p>AI excels at translating complex pharmacology into plain-language education materials you can hand to patients. This is one of the highest-value, lowest-risk use cases.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        Create a one-page patient handout about starting lamotrigine for bipolar disorder. Include: what it does (simple terms), the slow dose titration schedule and why it matters, the critical rash warning (Stevens-Johnson) in clear but non-frightening language, common side effects, and what to call the office about immediately. Write at a 6th-grade reading level. Include a simple table for the titration schedule.
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-psych-decision">
+      <h3>Clinical Decision Support</h3>
+      <p>AI can help you think through complex cases — not by making the decision, but by organizing the clinical reasoning and reminding you of factors you might not have considered.</p>
+      <div class="prompt-example">
+        <span class="copy-hint">Click to copy</span>
+        A 28-year-old male with treatment-resistant schizophrenia has failed adequate trials of risperidone, olanzapine, and aripiprazole. He has metabolic syndrome (BMI 34, A1c 6.2). I'm considering clozapine. Help me think through: (1) Is clozapine appropriate here per current guidelines? (2) What metabolic and hematologic monitoring protocol is required? (3) What are the key counseling points for the patient and family? (4) Are there any pharmacogenomic considerations I should evaluate first?
+      </div>
+      <div class="callout warn">
+        <span class="callout-icon">🧪</span>
+        <div class="callout-body">
+          <strong>Emerging: Pharmacogenomics + AI</strong>
+          Genetic testing (e.g., GeneSight, Tempus) is increasingly used to guide medication selection. AI can help interpret these panels and cross-reference with current prescriptions, though the clinical evidence for pharmacogenomic-guided prescribing in psychiatry is still evolving.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>AI Tools Relevant to Psychiatric Practice</h3>
+  <div class="model-grid">
+    <div class="model-card mc-misc">
+      <div class="card-provider">Documentation</div>
+      <h4>Freed AI</h4>
+      <p>Ambient scribe for psychiatric visits. Handles long sessions, MSE, medication management, and risk language. HIPAA/HITECH compliant.</p>
+      <div class="card-tags"><span class="tag">Ambient Scribe</span><span class="tag">HIPAA</span></div>
+      <a href="https://www.getfreed.ai" target="_blank" rel="noopener" class="card-link">Learn More →</a>
+    </div>
+    <div class="model-card mc-misc">
+      <div class="card-provider">Reference</div>
+      <h4>Epocrates</h4>
+      <p>AI-enhanced drug reference for interactions, dosing guidelines, and formulary. Essential for psychiatrists managing complex regimens.</p>
+      <div class="card-tags"><span class="tag">Drug Info</span><span class="tag">Interactions</span></div>
+      <a href="https://www.epocrates.com" target="_blank" rel="noopener" class="card-link">Learn More →</a>
+    </div>
+    <div class="model-card mc-misc">
+      <div class="card-provider">Research</div>
+      <h4>Consensus AI</h4>
+      <p>AI search engine for scientific papers. Ask clinical questions in natural language and get answers backed by peer-reviewed research with citations.</p>
+      <div class="card-tags"><span class="tag">Evidence</span><span class="tag">Citations</span></div>
+      <a href="https://consensus.app" target="_blank" rel="noopener" class="card-link">Learn More →</a>
+    </div>
+    <div class="model-card mc-misc">
+      <div class="card-provider">Measurement</div>
+      <h4>Blueprint Health</h4>
+      <p>Measurement-based care platform integrating PHQ-9, GAD-7, and other scales with AI-generated progress notes tied to outcomes.</p>
+      <div class="card-tags"><span class="tag">Outcomes</span><span class="tag">Scales</span></div>
+      <a href="https://www.blueprint-health.com" target="_blank" rel="noopener" class="card-link">Learn More →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 6: UPMC AI GOVERNANCE -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="governance">
+  <div class="section-label">🏛️ Section 06</div>
+  <h2>UPMC & AI Governance</h2>
+  <p>UPMC has been working with AI technologies for over 17 years and has taken an increasingly structured approach to governance as generative AI tools have entered clinical and administrative workflows. Here's what you need to know.</p>
+
+  <h3>UPMC's Governance Approach</h3>
+  <p>UPMC, through its Center for Connected Medicine (CCM) and UPMC Enterprises, has partnered with KLAS Research to study how health systems are navigating AI governance. Their research found that the vast majority of health systems — including initially UPMC — are still building formal policies in real time as the technology evolves. UPMC's leadership has emphasized several core principles:</p>
+
+  <div class="pillar-grid">
+    <div class="pillar">
+      <span class="pillar-icon">🔐</span>
+      <h4>Patient Privacy First</h4>
+      <p>Protecting patient health data is the non-negotiable foundation. UPMC upholds the highest standards of security and privacy for all data.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🎯</span>
+      <h4>Clear Objectives</h4>
+      <p>Before adopting generative AI, organizations must define measurable goals and benchmarks — not just chase the technology.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🔄</span>
+      <h4>Continuous Evaluation</h4>
+      <p>AI is not a one-time implementation. It requires ongoing calibration, regular evaluation, and strategy adjustment.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🤝</span>
+      <h4>Cross-functional Governance</h4>
+      <p>Oversight committees include CIOs, data officers, compliance, legal, and increasingly, frontline clinicians.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">⚖️</span>
+      <h4>Ethical & Legal Compliance</h4>
+      <p>Navigating the intersection of AI, ethics, and existing regulations — including HIPAA, state laws, and evolving federal guidance.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🌱</span>
+      <h4>AI Evangelism & Culture</h4>
+      <p>UPMC Health Plan fosters grassroots AI adoption through brainstorming sessions and community building — technology works when people embrace it.</p>
+    </div>
+  </div>
+
+  <h3>What UPMC's Research Found (CCM/KLAS Survey)</h3>
+  <div class="accordion" id="upmc-accordion">
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Only 16% of health systems have system-wide AI governance policies</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        Most health systems are still developing formal policies. Many have formed governance steering committees as a first step, but the pace of AI advancement makes static policies quickly outdated. Some CTOs have noted that as soon as a policy is written, it risks obsolescence — so living frameworks with regular review cycles are preferred.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Top expected benefits: efficiency, clinical visibility, automation</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        Health system executives identified three key areas where generative AI should enhance care: improving operational efficiency (reducing documentation burden, streamlining workflows), bringing more visibility to clinical decisions (surfacing patterns, risk scoring), and automating repetitive tasks (prior authorizations, scheduling, routine communications).
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>70% plan to adopt AI through EHR vendors (e.g., Epic)</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        The path of least resistance for most organizations is integrating AI through existing EHR systems. Epic, for example, has been embedding AI features — including ambient documentation (via Nuance/DAX), inbox management, and chart summarization. This approach reduces integration complexity and keeps AI within existing security and compliance frameworks.
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Key challenges: complexity, expertise, infrastructure</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        Roadblocks to governance include navigating the intersection of AI with ethical, legal, and compliance rules; lacking internal expertise to evaluate clinical AI; competing organizational priorities; and needing to first build mature IT infrastructure to support AI applications. Many systems describe "building the plane as they fly it."
+      </div></div>
+    </div>
+  </div>
+
+  <h3>Your Personal AI Governance Checklist</h3>
+  <p>Regardless of what your institution has formalized, here are practices you should follow:</p>
+  <div class="checklist" id="governance-checklist">
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label"><strong>Never input PHI</strong> into any AI tool without explicit organizational authorization and a signed BAA.</div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label"><strong>Always verify</strong> AI-generated clinical content against trusted, authoritative sources before using it in patient care.</div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label"><strong>Document your AI use.</strong> Know which tools you're using, what data goes in, and keep a personal log for compliance purposes.</div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label"><strong>Stay current.</strong> AI governance is a fast-moving target. Check your institution's policies regularly — they will evolve.</div>
+    </div>
+    <div class="check-item">
+      <div class="check-box" onclick="toggleCheck(this)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2"><path d="M2 6l3 3 5-5"/></svg>
+      </div>
+      <div class="check-label"><strong>Report concerns.</strong> If you see AI being used in ways that feel risky, speak up through your governance or compliance channels.</div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <span class="callout-icon">📖</span>
+    <div class="callout-body">
+      <strong>Further Reading</strong>
+      The full CCM/KLAS report — <em>"How Health Systems are Navigating the Complexities of AI"</em> — is available from the <a href="https://enterprises.upmc.com/resources/insights/how-health-systems-are-navigating-the-complexities-of-ai/" target="_blank" rel="noopener">Center for Connected Medicine</a>. The Coalition for Health AI (<a href="https://www.coalitionforhealthai.org" target="_blank" rel="noopener">CHAI</a>) also provides governance frameworks.
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 7: QUIZ -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="quiz-section">
+  <div class="section-label">✅ Section 07</div>
+  <h2>Check Your Knowledge</h2>
+  <p>Quick quiz to test what you've learned. Don't worry — it's low-stakes and you'll get instant feedback.</p>
+
+  <div class="quiz" id="quiz">
+    <div class="quiz-question">
+      <h4>1. What is a "hallucination" in the context of AI?</h4>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">When the AI claims to be conscious</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, true)">When the AI generates confident-sounding but incorrect information</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">When the AI refuses to answer a question</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">When the AI produces images instead of text</div>
+      </div>
+      <div class="quiz-feedback">Correct! Hallucination is one of the most important concepts in AI literacy. The AI can sound completely confident while being completely wrong — especially about specific facts, citations, and dosages.</div>
+    </div>
+
+    <div class="quiz-question">
+      <h4>2. What should you NEVER put into a consumer AI tool (e.g., free ChatGPT)?</h4>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">General clinical questions</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">De-identified case scenarios</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, true)">Patient names, MRNs, or other protected health information</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Drug interaction questions</div>
+      </div>
+      <div class="quiz-feedback">Exactly. Consumer AI tools are not HIPAA-compliant. Any identifiable patient information — names, dates of birth, MRNs, or even unique combinations of details that could identify someone — must never enter these systems.</div>
+    </div>
+
+    <div class="quiz-question">
+      <h4>3. According to UPMC/CCM research, what percentage of health systems had a system-wide AI governance policy?</h4>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">72%</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, true)">16%</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">45%</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">3%</div>
+      </div>
+      <div class="quiz-feedback">That's right — only 16%. This highlights why individual responsibility and awareness are so critical right now. Governance structures are being built in real time.</div>
+    </div>
+
+    <div class="quiz-question">
+      <h4>4. What is the best prompting strategy for getting useful clinical output from AI?</h4>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Keep prompts as short as possible</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Always use technical jargon</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, true)">Be specific: give context, role, format, and audience</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Use the same prompt every time for consistency</div>
+      </div>
+      <div class="quiz-feedback">Correct! Specificity is king. Telling the AI who you are, what you need, how you'll use it, and what format you want dramatically improves output quality.</div>
+    </div>
+
+    <div class="quiz-question">
+      <h4>5. When reviewing an AI-generated psychiatric note, what section requires the MOST careful human review?</h4>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Patient demographics</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Appointment scheduling details</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, true)">Mental Status Exam and risk language</div>
+        <div class="quiz-opt" onclick="checkAnswer(this, false)">Insurance billing codes</div>
+      </div>
+      <div class="quiz-feedback">Exactly right. The MSE is the clinical signature of psychiatry, and it's where AI scribes most consistently underperform. Risk language is especially dangerous to get wrong — subtle expressions of distress can be missed or mischaracterized.</div>
+    </div>
+  </div>
+
+  <div id="quiz-score" style="margin-top:1.5rem; text-align:center; display:none;">
+    <div style="font-family:var(--font-display); font-size:1.8rem; margin-bottom:.5rem;"></div>
+    <p style="color:var(--text-dim); font-size:.9rem;"></p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- SECTION 8: RESOURCES -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<section class="section" id="resources">
+  <div class="section-label">🔗 Section 08</div>
+  <h2>Resources & Where to Go from Here</h2>
+  <p>This is a starting point, not an endpoint. Here are the best places to continue learning.</p>
+
+  <h3>Try the Models</h3>
+  <div class="model-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px,1fr));">
+    <div class="model-card mc-anthropic" style="padding:1rem;">
+      <h4 style="font-size:.88rem;">Claude</h4>
+      <a href="https://claude.ai" target="_blank" rel="noopener" class="card-link" style="font-size:.78rem;">claude.ai →</a>
+    </div>
+    <div class="model-card mc-openai" style="padding:1rem;">
+      <h4 style="font-size:.88rem;">ChatGPT</h4>
+      <a href="https://chat.openai.com" target="_blank" rel="noopener" class="card-link" style="font-size:.78rem;">chat.openai.com →</a>
+    </div>
+    <div class="model-card mc-google" style="padding:1rem;">
+      <h4 style="font-size:.88rem;">Gemini</h4>
+      <a href="https://gemini.google.com" target="_blank" rel="noopener" class="card-link" style="font-size:.78rem;">gemini.google.com →</a>
+    </div>
+    <div class="model-card mc-perplexity" style="padding:1rem;">
+      <h4 style="font-size:.88rem;">Perplexity</h4>
+      <a href="https://perplexity.ai" target="_blank" rel="noopener" class="card-link" style="font-size:.78rem;">perplexity.ai →</a>
+    </div>
+    <div class="model-card mc-misc" style="padding:1rem;">
+      <h4 style="font-size:.88rem;">Copilot</h4>
+      <a href="https://copilot.microsoft.com" target="_blank" rel="noopener" class="card-link" style="font-size:.78rem;">copilot.microsoft.com →</a>
+    </div>
+  </div>
+
+  <h3>Learn More</h3>
+  <div class="accordion" id="resources-accordion">
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>AI in Healthcare — Governance & Policy</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <a href="https://enterprises.upmc.com/resources/insights/how-health-systems-are-navigating-the-complexities-of-ai/" target="_blank">UPMC Center for Connected Medicine — AI Governance Report</a><br>
+        <a href="https://www.coalitionforhealthai.org" target="_blank">Coalition for Health AI (CHAI)</a><br>
+        <a href="https://www.who.int/publications/i/item/9789240084759" target="_blank">WHO Guidelines on Ethics & Governance of AI for Health</a><br>
+        <a href="https://www.nist.gov/artificial-intelligence" target="_blank">NIST AI Risk Management Framework</a><br>
+        <a href="https://www.hhs.gov/sites/default/files/blueprint-for-an-ai-bill-of-rights.pdf" target="_blank">U.S. Blueprint for an AI Bill of Rights</a>
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>AI in Psychiatry — Research & Practice</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <a href="https://www.nature.com/articles/s41746-026-02453-4" target="_blank">Reimagining Psychiatric Care with Agentic AI (npj Digital Medicine, 2026)</a><br>
+        <a href="https://www.nature.com/articles/s41380-025-03072-3" target="_blank">Practical AI Application in Psychiatry (Molecular Psychiatry, 2025)</a><br>
+        <a href="https://consensus.app" target="_blank">Consensus — AI-powered scientific search</a><br>
+        <a href="https://www.psychiatry.org" target="_blank">American Psychiatric Association — AI Resources</a>
+      </div></div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span>Learning AI Skills — Courses & Guides</span>
+        <svg class="accordion-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank">Anthropic — Prompt Engineering Guide</a><br>
+        <a href="https://platform.openai.com/docs/guides/prompt-engineering" target="_blank">OpenAI — Prompt Engineering Best Practices</a><br>
+        <a href="https://www.deeplearning.ai/courses/" target="_blank">DeepLearning.AI — Free Courses (Andrew Ng)</a><br>
+        <a href="https://learnprompting.org" target="_blank">LearnPrompting.org — Free Interactive Course</a>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-top:2rem;">
+    <span class="callout-icon">🚀</span>
+    <div class="callout-body">
+      <strong>The best next step?</strong>
+      Pick one AI tool from this guide, open it right now, and try one of the prompts from Section 4. The gap between "interested in AI" and "uses AI effectively" is usually about 30 minutes of hands-on experimentation.
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>AI Getting Started Manual — 2026 Edition</p>
+  <p style="margin-top:.5rem;">Built with care. Always verify AI output. Protect patient privacy. Stay curious.</p>
+</footer>
+
+<!-- Back to Top -->
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0})" aria-label="Back to top">↑</button>
+
+<!-- Copy Toast -->
+<div class="copied-toast" id="copied-toast">Copied to clipboard!</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<script>
+// ── Scroll Progress Bar ──
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+}
+
+// ── Nav Behavior ──
+const nav = document.getElementById('main-nav');
+let lastScroll = 0;
+function handleNav() {
+  const scrollY = window.scrollY;
+  nav.classList.toggle('scrolled', scrollY > 50);
+  if (scrollY > lastScroll && scrollY > 300) {
+    nav.classList.add('hidden');
+  } else {
+    nav.classList.remove('hidden');
+  }
+  lastScroll = scrollY;
+}
+
+// ── Back to Top ──
+const backBtn = document.getElementById('back-to-top');
+function handleBackToTop() {
+  backBtn.classList.toggle('show', window.scrollY > 600);
+}
+
+// ── Section Reveal ──
+function revealSections() {
+  document.querySelectorAll('.section').forEach(s => {
+    const rect = s.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.85) {
+      s.classList.add('visible');
+    }
+  });
+}
+
+// ── Active Nav Link ──
+function updateActiveNav() {
+  const sections = document.querySelectorAll('.section');
+  const links = document.querySelectorAll('.nav-links a');
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) {
+      current = s.id;
+    }
+  });
+  links.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+}
+
+// Combined scroll handler
+window.addEventListener('scroll', () => {
+  updateProgress();
+  handleNav();
+  handleBackToTop();
+  revealSections();
+  updateActiveNav();
+}, { passive: true });
+
+// Initial reveal
+revealSections();
+
+// ── Mobile Menu ──
+document.getElementById('mobile-toggle').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+// Close mobile menu on link click
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('nav-links').classList.remove('open');
+  });
+});
+
+// ── Accordion ──
+document.querySelectorAll('.accordion-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const item = header.parentElement;
+    const body = item.querySelector('.accordion-body');
+    const inner = body.querySelector('.accordion-body-inner');
+    const isOpen = item.classList.contains('open');
+    
+    // Close all in same accordion
+    item.parentElement.querySelectorAll('.accordion-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.accordion-body').style.maxHeight = '0';
+    });
+    
+    if (!isOpen) {
+      item.classList.add('open');
+      body.style.maxHeight = inner.scrollHeight + 24 + 'px';
+    }
+  });
+});
+
+// ── Tabs ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tabGroup = btn.closest('.tabs');
+    tabGroup.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    tabGroup.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Checklist ──
+function toggleCheck(box) {
+  box.classList.toggle('checked');
+  box.closest('.check-item').classList.toggle('done');
+}
+
+// ── Copy Prompt ──
+const toast = document.getElementById('copied-toast');
+document.querySelectorAll('.prompt-example').forEach(el => {
+  el.addEventListener('click', () => {
+    const text = el.innerText.replace('Click to copy', '').trim();
+    navigator.clipboard.writeText(text).then(() => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1500);
+    });
+  });
+});
+
+// ── Quiz ──
+let quizAnswered = 0;
+let quizCorrect = 0;
+const totalQuestions = document.querySelectorAll('.quiz-question').length;
+
+function checkAnswer(opt, isCorrect) {
+  const question = opt.closest('.quiz-question');
+  if (question.classList.contains('answered')) return;
+  question.classList.add('answered');
+  quizAnswered++;
+  
+  const allOpts = question.querySelectorAll('.quiz-opt');
+  allOpts.forEach(o => {
+    o.classList.add('disabled');
+    if (o === opt) {
+      o.classList.add(isCorrect ? 'correct' : 'wrong');
+    }
+    // Highlight the correct answer if user got it wrong
+    if (!isCorrect && o !== opt) {
+      o.addEventListener('click', () => {}, true); // no-op
+    }
+  });
+  
+  // If wrong, highlight correct
+  if (!isCorrect) {
+    allOpts.forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes('true')) {
+        o.classList.add('correct');
+      }
+    });
+  } else {
+    quizCorrect++;
+  }
+  
+  const feedback = question.querySelector('.quiz-feedback');
+  if (isCorrect) {
+    feedback.style.background = 'rgba(126,231,135,.1)';
+    feedback.style.color = '#7ee787';
+  } else {
+    feedback.style.background = 'rgba(255,123,114,.08)';
+    feedback.style.color = '#ff7b72';
+    feedback.innerHTML = 'Not quite. ' + feedback.innerHTML;
+  }
+  feedback.classList.add('show');
+  
+  // Show final score
+  if (quizAnswered === totalQuestions) {
+    const scoreDiv = document.getElementById('quiz-score');
+    const emoji = quizCorrect === totalQuestions ? '🎉' : quizCorrect >= 3 ? '👍' : '📚';
+    scoreDiv.style.display = 'block';
+    scoreDiv.querySelector('div').textContent = `${emoji} ${quizCorrect}/${totalQuestions}`;
+    const messages = {
+      5: "Perfect score! You're ready to lead AI adoption at your institution.",
+      4: "Excellent — you've got a strong foundation. Review what you missed and you're golden.",
+      3: "Good start! Revisit the sections above for the ones you missed.",
+      2: "Getting there — spend some more time with the material and try again.",
+      1: "No worries — this is all new territory. Re-read the guide and try the quiz again.",
+      0: "Everyone starts somewhere! Go through the guide section by section — you'll get it."
+    };
+    scoreDiv.querySelector('p').textContent = messages[quizCorrect];
+  }
+}
+</script>
+</body>
+</html>
